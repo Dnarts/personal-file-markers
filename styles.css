@@ -1,0 +1,142 @@
+/* Keep the actions next to the editable name. Leave Obsidian's
+   auto margin on the extension, including when no marker is visible. */
+.nav-file-title > button.pfm-mark,
+.nav-file-title > button.pfm-add-note {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  position: relative;
+  flex: 0 0 1.55em;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  width: 1.55em;
+  height: 1.55em;
+  margin-block: -0.18em;
+  margin-inline: 0.46em 0.15em;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.nav-file-title > button.pfm-add-note {
+  margin-inline: 0 0.22em;
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+}
+.nav-file-title > .pfm-add-note svg {
+  width: 1.05em;
+  height: 1.05em;
+  stroke-width: 2.3;
+  pointer-events: none;
+}
+.nav-file-title > button.pfm-add-note:hover,
+.nav-file-title > button.pfm-add-note:focus-visible {
+  color: var(--text-accent);
+  background: var(--background-modifier-hover);
+  box-shadow: none;
+}
+.nav-file-title > .pfm-mark svg {
+  width: 1.13em;
+  height: 1.13em;
+  pointer-events: none;
+  overflow: visible;
+}
+.nav-file-title > .pfm-mark circle {
+  fill: currentColor;
+  stroke: none;
+}
+.nav-file-title > .pfm-mark path {
+  fill: none;
+  stroke: white;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.35;
+}
+.nav-file-title > .pfm-mark[data-state='1'] {
+  color: #059f8b;
+}
+.nav-file-title > .pfm-mark[data-state='2'] {
+  color: #e14754;
+}
+.nav-file-title > .pfm-mark[data-state='3'] {
+  color: #2f7df6;
+}
+.theme-dark .nav-file-title > .pfm-mark[data-state='1'] {
+  color: #09ac96;
+}
+.theme-dark .nav-file-title > .pfm-mark[data-state='2'] {
+  color: #ed5361;
+}
+.theme-dark .nav-file-title > .pfm-mark[data-state='3'] {
+  color: #4c96ff;
+}
+.nav-file-title > .pfm-mark[data-state='0'] {
+  color: var(--text-muted);
+  opacity: 0;
+}
+.nav-file-title > .pfm-mark[data-state='0'] circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.nav-file-title > .pfm-mark[data-state='0'] path {
+  display: none;
+}
+.nav-file-title:hover > .pfm-mark[data-state='0'] {
+  opacity: 0.55;
+}
+.nav-file-title > button.pfm-mark:hover,
+.nav-file-title > button.pfm-mark:focus-visible {
+  opacity: 1;
+  background: var(--background-modifier-hover);
+  box-shadow: none;
+}
+.nav-file-title > button.pfm-mark:focus-visible,
+.nav-file-title > button.pfm-add-note:focus-visible {
+  outline: 1px solid var(--interactive-accent);
+}
+.nav-file-title > .nav-file-title-content[contenteditable='true'] + .pfm-mark,
+.nav-file-title > .nav-file-title-content[contenteditable='true'] ~ .pfm-add-note {
+  visibility: hidden;
+}
+.nav-file-title:has(> .pfm-mark) > .nav-file-title-content {
+  min-width: 0;
+}
+.nav-file-title:has(> .pfm-mark) > .nav-file-tag {
+  flex-shrink: 0;
+}
+@media (hover: none) {
+  .nav-file-title > .pfm-mark[data-state='0'] {
+    opacity: 0.45;
+  }
+}
+/* Keep both actions tappable in the narrow mobile drawer. Only the
+   filename may shrink, and an empty mark stays discoverable without hover. */
+.is-mobile .nav-file-title:has(> .pfm-mark) {
+  align-items: center;
+  padding-block: 2px;
+}
+.is-mobile .nav-file-title > button.pfm-mark,
+.is-mobile .nav-file-title > button.pfm-add-note {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  touch-action: manipulation;
+}
+.is-mobile .nav-file-title > .pfm-mark[data-state='0'] {
+  opacity: 0.65;
+}
+.is-mobile .nav-file-title > .pfm-mark svg,
+.is-mobile .nav-file-title > .pfm-add-note svg {
+  width: 21px;
+  height: 21px;
+}
+.is-mobile .nav-file-title > button.pfm-mark:active,
+.is-mobile .nav-file-title > button.pfm-add-note:active {
+  opacity: 1;
+  background: var(--background-modifier-hover);
+}
