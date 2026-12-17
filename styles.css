@@ -2,7 +2,14 @@
    auto margin on the extension, including when no marker is visible. */
 .nav-file-title > button.pfm-mark,
 .nav-file-title > button.pfm-add-note {
-  all: unset;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
   box-sizing: border-box;
   display: inline-flex;
   position: relative;
@@ -102,10 +109,10 @@
 .nav-file-title > .nav-file-title-content[contenteditable='true'] ~ .pfm-add-note {
   visibility: hidden;
 }
-.nav-file-title:has(> .pfm-mark) > .nav-file-title-content {
+.nav-file-title.pfm-actions > .nav-file-title-content {
   min-width: 0;
 }
-.nav-file-title:has(> .pfm-mark) > .nav-file-tag {
+.nav-file-title.pfm-actions > .nav-file-tag {
   flex-shrink: 0;
 }
 @media (hover: none) {
@@ -115,7 +122,7 @@
 }
 /* Keep both actions tappable in the narrow mobile drawer. Only the
    filename may shrink, and an empty mark stays discoverable without hover. */
-.is-mobile .nav-file-title:has(> .pfm-mark) {
+.is-mobile .nav-file-title.pfm-actions {
   align-items: center;
   padding-block: 2px;
 }

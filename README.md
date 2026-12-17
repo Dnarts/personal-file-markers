@@ -20,3 +20,11 @@ Mark files in the file explorer with personal status indicators (in progress, ch
 1. Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub Release.
 2. Place them into `<Vault>/.obsidian/plugins/personal-file-markers/`.
 3. Reload Obsidian and enable **Personal File Markers** in **Settings → Community plugins**.
+
+## Recovering marks after offline moves
+
+On desktop the plugin uses Node's lstatSync to identify files by filesystem metadata. If a marked file is missing, it enumerates vault entries and checks identities for files of the same size. This recovery step does not read file contents. On mobile it uses vault events and saved paths.
+
+## Build
+
+Run `npm run build` with Node.js 22 or later to generate `main.js` from `src/`. No dependencies are required. Check the output with `git diff --exit-code -- main.js`. The stylesheet ships unchanged.

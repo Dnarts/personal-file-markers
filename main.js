@@ -62,7 +62,7 @@ module.exports = class PersonalFileMarkers extends Plugin {
     // also permits matching a Finder move made while Obsidian was closed.
     if (Platform.isDesktopApp && typeof this.app.vault.adapter.getFullPath === 'function') {
       try {
-        this.fs = require('fs');
+        this.fileStat = require('node:fs').lstatSync;
       } catch {}
     }
     this.restore();
@@ -126,7 +126,7 @@ module.exports = class PersonalFileMarkers extends Plugin {
       if (!Array.isArray(entry)) continue;
       const [path, state, id, size] = entry;
       if (typeof path !== 'string' || !path || ![1, 2, 3].includes(state)) continue;
-      if (typeof id === 'string' && this.fs) this.identities.set(path, { id, size });
+      if (typeof id === 'string' && this.fileStat) this.identities.set(path, { id, size });
       if (!cache) this.merge(path, state, 0, this.device);
     }
     for (const [path, state, at] of cache?.rows || []) this.merge(path, state, at, this.device);
@@ -205,9 +205,10 @@ module.exports = class PersonalFileMarkers extends Plugin {
 
   record(file, state) {
     const mark = { state, id: null, size: file.stat.size };
-    if (this.fs) {
+    if (this.fileStat && file instanceof TFile &&
+        !file.path.split('/').some(part => !part || part === '.' || part === '..')) {
       try {
-        const s = this.fs.lstatSync(this.app.vault.adapter.getFullPath(file.path), { bigint: true });
+        const s = this.fileStat(this.app.vault.adapter.getFullPath(file.path), { bigint: true });
         if (s.isFile() && s.nlink === 1n && s.ino && s.birthtimeNs > 0n)
           mark.id = [s.dev, s.ino, s.birthtimeNs].join('/');
       } catch {}
@@ -335,7 +336,7 @@ module.exports = class PersonalFileMarkers extends Plugin {
     }
     if (!lost.size) return;
     const found = new Map();
-    if (this.fs && sizes.size) {
+    if (this.fileStat && sizes.size) {
       // Look up metadata only for possible matches. Never match by name,
       // timestamp or size alone, and never read or hash the file contents.
       let batch = 0;
@@ -375,6 +376,7 @@ module.exports = class PersonalFileMarkers extends Plugin {
 
   paint(row) {
     const name = row.querySelector(':scope > .nav-file-title-content');
+    row.classList.toggle('pfm-actions', !!name);
     if (!name) return;
     let button = row.querySelector(':scope > ' + MARK);
     if (!button) button = buildButton(row.ownerDocument);
@@ -477,6 +479,7 @@ module.exports = class PersonalFileMarkers extends Plugin {
       for (const event of events) root.addEventListener(event, handle, true);
       this.roots.set(root, () => {
         observer.disconnect();
+        root.querySelectorAll('.pfm-actions').forEach(row => row.classList.remove('pfm-actions'));
         for (const event of events) root.removeEventListener(event, handle, true);
         root.querySelectorAll(ACTION).forEach((el) => el.remove());
       });
