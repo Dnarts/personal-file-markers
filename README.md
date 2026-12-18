@@ -5,7 +5,7 @@ Mark files in the file explorer with personal status indicators (in progress, ch
 ## Features
 
 - **Four-state file markers**: cycle through **Blue (In progress) → Green (Checked) → Red → Unmarked** directly from the file explorer or mobile long-press context menu.
-- **Dated companion notes**: quickly create a Markdown note linked to any file (HTML, PDF, images, notes, etc.) with today's date (`YYYY-MM-DD`).
+- **Dated companion notes**: quickly create a Markdown note linked to any file (HTML, PDF, images, notes, etc.) with a timestamp (`YYYY-MM-DD HH-MM`).
 - **Conflict-free multi-device sync**: stores per-device marker logs (`marks-<deviceId>.json`) inside the plugin folder so Syncthing, iCloud, or other sync tools merge changes cleanly without overwriting.
 - **Desktop & mobile support**: works on macOS, Windows, Linux, iOS, and Android.
 

@@ -15,9 +15,13 @@ const MARK = 'button.pfm-mark';
 const ADD = 'button.pfm-add-note';
 const ACTION = MARK + ', ' + ADD;
 const isHTML = (path) => /\.html?$/i.test(path);
-function localDate(now) {
+function localTimestamp(now, withSeconds = false) {
   const pad = (value) => String(value).padStart(2, '0');
-  return [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-');
+  const date = [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-');
+  const time = withSeconds
+    ? [pad(now.getHours()), pad(now.getMinutes()), pad(now.getSeconds())].join('-')
+    : [pad(now.getHours()), pad(now.getMinutes())].join('-');
+  return date + ' ' + time;
 }
 const SVG = 'http://www.w3.org/2000/svg';
 const STATES = ['Unmarked', 'Checked', 'Red mark', 'In progress'];
@@ -98,7 +102,7 @@ module.exports = class PersonalFileMarkers extends Plugin {
         if (!(file instanceof TFile)) return;
         menu.addItem((item) => item.setTitle(NEXT[this.state(file.path)])
           .setIcon('check-circle').onClick(() => this.toggle(file.path)));
-        menu.addItem((item) => item.setTitle('Create note with today\'s date')
+        menu.addItem((item) => item.setTitle('Create note with timestamp')
           .setIcon('plus').onClick(() => this.addNote(file.path)));
       }));
     }
@@ -258,21 +262,27 @@ module.exports = class PersonalFileMarkers extends Plugin {
   addNote(path) {
     const file = this.app.vault.getAbstractFileByPath(path);
     if (!(file instanceof TFile)) return;
-    const date = localDate(new Date());
+    const now = new Date();
     // Serialize rapid presses so each sees the file created by the last one.
-    this.pending = this.pending.then(() => this.createNote(file, date)).catch((err) => {
+    this.pending = this.pending.then(() => this.createNote(file, now)).catch((err) => {
       console.warn('Personal File Markers', err);
       new Notice('Failed to create or open note for ' + file.name);
     });
   }
-  async createNote(file, date) {
+  async createNote(file, now) {
     const { vault, workspace } = this.app;
     if (!this.alive || vault.getAbstractFileByPath(file.path) !== file) return;
     const stem = file.extension ? file.path.slice(0, -(file.extension.length + 1)) : file.path;
-    const base = stem + ' ' + date;
-    let path = base + '.md';
-    for (let n = 2; vault.getAbstractFileByPath(path) || await vault.adapter.exists(path); n++)
-      path = base + ' ' + n + '.md';
+    const exists = async (candidate) => Boolean(vault.getAbstractFileByPath(candidate) || await vault.adapter.exists(candidate));
+    let path = stem + ' ' + localTimestamp(now) + '.md';
+    if (await exists(path)) {
+      let step = 0;
+      do {
+        const candidateTime = new Date(now.getTime() + step * 1000);
+        path = stem + ' ' + localTimestamp(candidateTime, true) + '.md';
+        step++;
+      } while (await exists(path));
+    }
     // Let Obsidian disambiguate same-named lessons and index the backlink.
     const link = this.app.fileManager.generateMarkdownLink(file, path);
     const note = await vault.create(path, link + '\n\n');
@@ -395,7 +405,7 @@ module.exports = class PersonalFileMarkers extends Plugin {
       add.type = 'button';
       add.className = 'pfm-add-note';
       add.draggable = false;
-      add.title = 'Create note with today\'s date';
+      add.title = 'Create note with timestamp';
       setIcon(add, 'plus');
     }
     if (button.nextElementSibling !== add) button.after(add);
