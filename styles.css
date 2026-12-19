@@ -57,28 +57,31 @@
 }
 .nav-file-title > .pfm-mark path {
   fill: none;
-  stroke: white;
+  stroke: var(--dnarts-paper, white);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2.35;
 }
+.theme-dark .nav-file-title > .pfm-mark path {
+  stroke: var(--dnarts-bg, white);
+}
 .nav-file-title > .pfm-mark[data-state='1'] {
-  color: #059f8b;
+  color: var(--dnarts-green, var(--color-green, #059f8b));
 }
 .nav-file-title > .pfm-mark[data-state='2'] {
-  color: #e14754;
+  color: var(--dnarts-red, var(--color-red, #e14754));
 }
 .nav-file-title > .pfm-mark[data-state='3'] {
-  color: #2f7df6;
+  color: var(--dnarts-blue, var(--color-blue, #2f7df6));
 }
 .theme-dark .nav-file-title > .pfm-mark[data-state='1'] {
-  color: #09ac96;
+  color: var(--dnarts-green, var(--color-green, #09ac96));
 }
 .theme-dark .nav-file-title > .pfm-mark[data-state='2'] {
-  color: #ed5361;
+  color: var(--dnarts-red, var(--color-red, #ed5361));
 }
 .theme-dark .nav-file-title > .pfm-mark[data-state='3'] {
-  color: #4c96ff;
+  color: var(--dnarts-blue, var(--color-blue, #4c96ff));
 }
 .nav-file-title > .pfm-mark[data-state='0'] {
   color: var(--text-muted);

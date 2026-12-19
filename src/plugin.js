@@ -1,5 +1,5 @@
 'use strict';
-const { Plugin, Notice, TFile, TFolder, Platform, setIcon } = require('obsidian');
+const { Plugin, Notice, TFile, TFolder, Platform, PluginSettingTab, Setting, setIcon } = require('obsidian');
 
 const OLD_KEY = 'personal-file-markers.v1';
 const KEY = 'personal-file-markers.v2';
@@ -51,9 +51,37 @@ function within(path, base, folder) {
   return path === base || (folder && path.startsWith(base + '/'));
 }
 
+class PersonalFileMarkersSettingTab extends PluginSettingTab {
+  constructor(app, plugin) {
+    super(app, plugin);
+    this.plugin = plugin;
+  }
+  display() {
+    const { containerEl } = this;
+    containerEl.empty();
+    new Setting(containerEl).setName('Companion plugins & theme').setHeading();
+    const links = [
+      ['Mobile Tab Switch', 'Swipe between open tabs on mobile with smooth gestures.', 'https://github.com/Dnarts/mobile-tab-switch'],
+      ['Vault HTML Browser', 'Open and annotate local HTML files directly inside Obsidian.', 'https://github.com/Dnarts/vault-html-browser'],
+      ['Dnarts Theme', 'Swiss / Bauhaus theme with 6 Light/Dark palettes, embedded Hebrew fonts, and live scaling.', 'https://github.com/Dnarts/dnarts-theme'],
+    ];
+    for (const [name, desc, url] of links) {
+      new Setting(containerEl)
+        .setName(name)
+        .setDesc(desc)
+        .addExtraButton((button) => {
+          button.setIcon('external-link').setTooltip('Open on GitHub').onClick(() => {
+            window.open(url, '_blank', 'noopener,noreferrer');
+          });
+        });
+    }
+  }
+}
+
 module.exports = class PersonalFileMarkers extends Plugin {
   async onload() {
     this.alive = true;
+    this.addSettingTab(new PersonalFileMarkersSettingTab(this.app, this));
     this.pending = Promise.resolve();
     this.syncing = Promise.resolve();
     this.roots = new Map();
