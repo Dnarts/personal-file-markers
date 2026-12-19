@@ -1,6 +1,6 @@
 {
   "name": "personal-file-markers",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "private": true,
   "scripts": {
     "build": "node build.cjs"
